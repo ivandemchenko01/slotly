@@ -1,0 +1,348 @@
+/* Motion is opt-in. The static layout is also the reduced-motion experience. */
+:root {
+  --ease: cubic-bezier(0.2, 0.72, 0.22, 1);
+  --fast: 160ms;
+  --flow: 360ms;
+  --reveal: 680ms;
+}
+:where(
+  .loading,
+  .admin-page > p[role='status'],
+  .btn[aria-busy='true'],
+  form[aria-busy='true'] > .btn:disabled
+)::before {
+  content: '';
+  display: inline-block;
+  vertical-align: middle;
+  width: 1em;
+  height: 1em;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  margin-right: 6px;
+}
+:is(.field, .admin-page) :is(input, select):focus-visible {
+  border-color: #829957;
+  box-shadow: 0 0 0 4px #8ea75829;
+  outline-offset: 1px;
+  outline-width: 1px;
+}
+.field:focus-within {
+  color: var(--green);
+}
+.experience :is(.mast, .gallery, .booking-bar) :focus-visible {
+  outline: 2px solid white;
+  box-shadow: 0 0 0 5px #233b20;
+}
+@keyframes drift {
+  from {
+    transform: scale(1.03) translate(1%, -1%);
+  }
+  to {
+    transform: scale(1.16) translate(-3%, 3%);
+  }
+}
+@keyframes focus-in {
+  from {
+    transform: scale(1.07);
+    opacity: 0.35;
+  }
+}
+@keyframes open-screen {
+  from {
+    opacity: 0;
+    transform: translateY(18px) scale(0.987);
+  }
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(9px);
+  }
+}
+@keyframes unfold {
+  from {
+    opacity: 0;
+    transform: translateY(40%) rotate(1deg);
+  }
+}
+@keyframes slide {
+  from {
+    opacity: 0;
+    transform: translateX(var(--shift, 14px));
+  }
+}
+@keyframes warn {
+  0% {
+    opacity: 0.4;
+    transform: translateX(-6px);
+  }
+  35% {
+    transform: translateX(4px);
+  }
+  65% {
+    transform: translateX(-2px);
+  }
+}
+@keyframes select-day {
+  from {
+    transform: scale(0.9);
+  }
+}
+@keyframes orbit {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes trace {
+  from {
+    stroke-dashoffset: 50;
+  }
+}
+@keyframes bloom {
+  0% {
+    transform: scale(0.6);
+    opacity: 0;
+  }
+  65% {
+    transform: scale(1.06);
+  }
+}
+@keyframes echo {
+  from {
+    box-shadow: 0 0 0 0 #8cac4d88;
+  }
+  to {
+    box-shadow: 0 0 0 22px #8cac4d00;
+  }
+}
+@keyframes pulse {
+  50% {
+    opacity: 0.65;
+  }
+}
+@keyframes leave {
+  to {
+    opacity: 0;
+    transform: scale(0.99) translateY(-6px);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
+  ::view-transition-old(root) {
+    animation: leave 200ms ease-in both;
+  }
+  ::view-transition-new(root) {
+    animation: open-screen var(--flow) var(--ease) both;
+  }
+  :where(
+    .loading,
+    .admin-page > p[role='status'],
+    .btn[aria-busy='true'],
+    form[aria-busy='true'] > .btn:disabled
+  )::before {
+    animation: orbit 0.72s linear infinite;
+  }
+  button,
+  a,
+  summary,
+  input,
+  select,
+  .field,
+  .menu-toggle span,
+  .slides button::after {
+    transition:
+      scale var(--fast) var(--ease),
+      translate var(--fast) var(--ease),
+      color var(--fast),
+      background-color var(--fast),
+      border-color var(--fast),
+      box-shadow var(--fast),
+      opacity var(--fast),
+      transform var(--flow) var(--ease);
+  }
+  :is(button:enabled, a, summary):active {
+    scale: 0.96;
+    transition-duration: 75ms;
+  }
+  :is(button, a) svg {
+    transition:
+      rotate var(--flow) var(--ease),
+      translate var(--flow) var(--ease);
+  }
+  :is(.btn, .nav-shortcut, .month button, .times button, .week button, .admin-icon-button):is(
+      :focus-visible,
+      :hover
+    ):not(:disabled) {
+    translate: 0 -2px;
+    box-shadow: 0 5px 14px #263b1714;
+  }
+  .brand:hover svg,
+  .slides button:hover svg {
+    rotate: 72deg;
+  }
+  .nav-shortcut:hover svg {
+    translate: 2px -2px;
+  }
+  .text:hover svg,
+  .month button:first-child:enabled:hover svg {
+    translate: -3px;
+  }
+  .month button:last-child:enabled:hover svg,
+  .account:hover svg,
+  .links a:hover {
+    translate: 3px;
+  }
+  .links {
+    transition:
+      opacity 200ms,
+      visibility 200ms,
+      transform var(--flow) var(--ease);
+  }
+  .links:not([inert]) > * {
+    animation: rise 280ms var(--ease) backwards;
+  }
+  .links a:nth-child(2) {
+    animation-delay: 40ms;
+  }
+  .links a:nth-child(3) {
+    animation-delay: 80ms;
+  }
+  .experience .panel::before {
+    animation: drift 15s ease-in-out infinite alternate;
+  }
+  .photographs {
+    animation: focus-in 1.1s var(--ease) backwards;
+    translate: var(--photo-x) var(--photo-y);
+    scale: 1.035;
+    transition: translate 0.75s var(--ease);
+  }
+  .photographs img {
+    transition:
+      opacity 0.65s ease,
+      transform 1.3s var(--ease);
+  }
+  .photographs img[aria-hidden='true'] {
+    transform: scale(1.055);
+  }
+  nav,
+  .intro p,
+  .booking-bar,
+  .caption p,
+  .facts span,
+  .slides {
+    animation: rise var(--reveal) var(--ease) backwards;
+  }
+  .intro h1 {
+    animation: unfold 0.86s var(--ease) backwards;
+  }
+  .intro p {
+    animation-delay: 105ms;
+  }
+  .booking-bar {
+    animation-delay: 180ms;
+  }
+  .slides,
+  .facts span {
+    animation-delay: 240ms;
+  }
+  .facts span:nth-child(2) {
+    animation-delay: 300ms;
+  }
+  .facts span:nth-child(3) {
+    animation-delay: 360ms;
+  }
+  .booking-sheet,
+  .login,
+  .visits,
+  .admin-heading,
+  .admin-dashboard-layout,
+  .admin-settings-layout,
+  .admin-share {
+    animation: open-screen 0.45s var(--ease) backwards;
+  }
+  .backward {
+    --shift: -16px;
+  }
+  .week,
+  .times button,
+  .day,
+  .month strong,
+  .admin-slot-list,
+  .admin-client-list,
+  .admin-empty,
+  .admin-agenda-heading p {
+    animation: slide 290ms var(--ease) backwards;
+  }
+  .week button[aria-pressed='true'] b,
+  .admin-weekdays button[aria-pressed='true'],
+  .admin-format-options button[aria-pressed='true'] {
+    animation: select-day 0.3s var(--ease);
+  }
+  .visit,
+  .visits > .card,
+  .actions,
+  .field,
+  .who,
+  .two,
+  .warning,
+  .admin-hour-day,
+  .admin-hour-window,
+  .admin-capacity,
+  .admin-copy-hours p,
+  .admin-tag,
+  .admin-share-actions svg,
+  .admin-preview-slots,
+  .admin-preview-footnote,
+  details[open] > :not(summary) {
+    animation: rise 0.31s var(--ease) backwards;
+  }
+  .admin-delivery-pending,
+  .admin-delivery-sending {
+    animation: pulse 1.5s ease-in-out infinite;
+  }
+  .error {
+    animation: warn 350ms var(--ease);
+  }
+  .tick {
+    animation:
+      bloom 0.46s var(--ease) backwards,
+      echo 0.78s 0.28s ease-out;
+  }
+  .tick svg path {
+    stroke-dasharray: 50;
+    animation: trace 0.54s 0.17s var(--ease) backwards;
+  }
+  .done h2,
+  .done p,
+  .done .actions {
+    animation: rise 0.45s 0.18s var(--ease) backwards;
+  }
+  .done .actions {
+    animation-delay: 0.3s;
+  }
+  @supports (interpolate-size: allow-keywords) {
+    details::details-content {
+      interpolate-size: allow-keywords;
+      block-size: 0;
+      overflow: clip;
+      transition:
+        block-size 290ms var(--ease),
+        content-visibility 290ms allow-discrete;
+    }
+    details[open]::details-content {
+      block-size: auto;
+    }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}

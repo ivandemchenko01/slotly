@@ -273,7 +273,7 @@ function ScheduleSettings({
                 <button type="button" className="admin-text-button" onClick={copyHours}>
                   <Copy size={15} /> Применить ко всем рабочим дням
                 </button>
-                <p className="muted">
+                <p className="muted" key={copyNotice}>
                   {copyNotice ||
                     `Интервалы первого рабочего дня (${weekdays[activeDays[0] - 1].toLowerCase()}) заменят интервалы остальных дней.`}
                 </p>
@@ -437,7 +437,7 @@ function ScheduleSettings({
               {error}
             </p>
           )}
-          <button className="btn admin-save" type="submit" disabled={saving}>
+          <button aria-busy={saving} className="btn admin-save" type="submit" disabled={saving}>
             {saving ? 'Сохраняем…' : 'Сохранить расписание'}
           </button>
         </form>
@@ -451,14 +451,14 @@ function ScheduleSettings({
             {previewDay ? `${weekdays[previewDay - 1]} · 60 минут` : 'Выберите рабочий день'}
           </p>
           {sampleSlots.length > 0 && (
-            <div className="admin-preview-slots">
+            <div key={sampleSlots.join(',')} className="admin-preview-slots">
               {sampleSlots.slice(0, 6).map((time, index) => (
                 <span key={index}>{time}</span>
               ))}
               {sampleSlots.length > 6 && <span>+{sampleSlots.length - 6}</span>}
             </div>
           )}
-          <p className="admin-preview-footnote muted">
+          <p key={String(group) + draft.capacity} className="admin-preview-footnote muted">
             <Users size={16} />{' '}
             {group
               ? `Групповая запись${draft.capacity >= 2 ? ` · до ${draft.capacity} чел.` : ''}`
@@ -490,7 +490,7 @@ function ClientRow({ attendee, zone }: { attendee: Attendee; zone: string }) {
       <span className="admin-booking-time">{time.toFormat('d MMM, HH:mm')}</span>
       <div className="admin-client-status">
         {attendee.cancelledAt && <span className="admin-tag admin-tag-cancelled">Отменена</span>}
-        <span className={`admin-tag admin-delivery-${attendee.delivery}`}>
+        <span key={attendee.delivery} className={`admin-tag admin-delivery-${attendee.delivery}`}>
           Webhook · {deliveryLabels[attendee.delivery]}
         </span>
         <small className="muted">Попыток: {attendee.attempts}</small>
@@ -629,7 +629,7 @@ function CalendarDashboard({
             </button>
           </div>
           {daySlots.length ? (
-            <ul className="admin-slot-list">
+            <ul key={selectedDay} className="admin-slot-list">
               {daySlots.map((slot) => (
                 <li key={slot.start}>
                   <strong>{asDate(slot.start, calendar.zone).toFormat('HH:mm')}</strong>
@@ -640,25 +640,31 @@ function CalendarDashboard({
               ))}
             </ul>
           ) : (
-            <p className="admin-empty muted">На этот день нет времени для записи.</p>
+            <p key={selectedDay} className="admin-empty muted">
+              На этот день нет времени для записи.
+            </p>
           )}
         </section>
         <section className="card admin-section" aria-labelledby="admin-bookings-heading">
           <div className="admin-section-title admin-agenda-heading">
             <div>
               <h2 id="admin-bookings-heading">Записи клиентов</h2>
-              <p className="muted">{selectedDate.toFormat('d MMMM')}</p>
+              <p className="muted" key={selectedDay}>
+                {selectedDate.toFormat('d MMMM')}
+              </p>
             </div>
             <span className="admin-tag">{dayClients.filter((attendee) => !attendee.cancelledAt).length}</span>
           </div>
           {dayClients.length ? (
-            <ul className="admin-client-list">
+            <ul key={selectedDay} className="admin-client-list">
               {dayClients.map((attendee) => (
                 <ClientRow key={attendee.id} attendee={attendee} zone={calendar.zone} />
               ))}
             </ul>
           ) : (
-            <p className="admin-empty muted">На выбранный день записей пока нет.</p>
+            <p key={selectedDay} className="admin-empty muted">
+              На выбранный день записей пока нет.
+            </p>
           )}
           {previousClients.length > 0 && (
             <details className="admin-other-bookings">

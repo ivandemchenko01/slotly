@@ -1,8 +1,8 @@
 .admin-page {
-  --admin-ink: #172033;
-  --admin-teal: #006b59;
-  --admin-mint: #e0f6ec;
-  --admin-border: #e1e6ea;
+  --admin-ink: var(--ink);
+  --admin-teal: var(--green);
+  --admin-mint: var(--soft);
+  --admin-border: var(--line);
   color: var(--admin-ink);
   padding-bottom: 48px;
 }
@@ -119,7 +119,7 @@
 }
 
 .admin-page input[readonly]:not(.admin-share-input) {
-  background: #f7f8fa;
+  background: #f5f6ef;
 }
 
 .admin-page :is(button, input, select, summary, a):focus-visible {
@@ -139,7 +139,7 @@
   border-radius: 999px;
   padding: 4px 9px;
   background: #f1f3f5;
-  color: #515e70;
+  color: #565e4e;
   white-space: nowrap;
 }
 
@@ -166,9 +166,9 @@
 
 .admin-weekdays button[aria-pressed='true'],
 .admin-format-options button[aria-pressed='true'] {
-  border-color: #89c8b8;
+  border-color: #a2b67e;
   background: var(--admin-mint);
-  color: #005a4a;
+  color: #314a18;
 }
 
 .admin-copy-hours {
@@ -227,7 +227,7 @@
   align-self: center;
 }
 .admin-time-input small {
-  color: #515e70;
+  color: #565e4e;
   font-size: 11px;
 }
 .admin-page .admin-time-input input {
@@ -252,7 +252,7 @@
   color: #4d5b6d;
 }
 .admin-icon-button:hover:not(:disabled) {
-  background: #edf4f3;
+  background: #edf2dd;
   color: var(--admin-teal);
 }
 .admin-icon-button:disabled {
@@ -278,7 +278,7 @@
 .admin-format-options span {
   font-size: 12px;
   line-height: 1.4;
-  color: #515e70;
+  color: #565e4e;
 }
 .admin-capacity {
   max-width: 220px;
@@ -347,9 +347,9 @@
 
 .admin-preview-slots span {
   padding: 4px 9px;
-  border: 1px solid #d5e9e3;
+  border: 1px solid #d8e2c9;
   border-radius: 7px;
-  background: #f5fcfa;
+  background: #f6f9ef;
   color: var(--admin-teal);
   font-size: 13px;
   font-weight: 600;
@@ -405,7 +405,7 @@
   padding: 4px;
   margin-top: 14px;
   border-radius: 12px;
-  background: #f7f8fa;
+  background: #f5f6ef;
 }
 
 .admin-day-nav select {
@@ -443,7 +443,7 @@
 .admin-slot-free,
 .admin-delivery-sent {
   background: var(--admin-mint);
-  color: #005b4b;
+  color: #35491c;
 }
 .admin-delivery-failed {
   color: #842b2b;
@@ -455,7 +455,7 @@
   background: #fff4d9;
 }
 .admin-tag-cancelled {
-  color: #515e70;
+  color: #565e4e;
 }
 
 .admin-client {
@@ -476,7 +476,7 @@
 }
 .admin-booking-time {
   white-space: nowrap;
-  color: #515e70;
+  color: #565e4e;
 }
 .admin-client-status {
   display: grid;

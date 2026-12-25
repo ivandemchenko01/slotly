@@ -1,10 +1,10 @@
-import { useState, useEffect, type FormEvent } from 'react';
+import { useState, useEffect, useRef, type FormEvent } from 'react';
 import { createRoot } from 'react-dom/client';
 import { DateTime } from 'luxon';
 import {
   LogOut,
   ArrowLeft,
-  ArrowRight,
+  ArrowUpRight,
   CalendarPlus,
   Check,
   CircleAlert,
@@ -18,7 +18,10 @@ import type { User, PublicCalendar, Booking, Slot } from '../shared/types';
 import { api, ApiError } from './api';
 import Admin from './Admin';
 import '@fontsource-variable/inter';
+import '@fontsource/prata/400.css';
 import './base.css';
+import './studio.css';
+import './motion.css';
 
 type Identity = { user: User | null; setUser: (u: User) => void };
 const asDate = (iso: string, zone: string) => DateTime.fromISO(iso, { zone }).setLocale('ru');
@@ -27,54 +30,105 @@ const errorText = (e: unknown) => (e instanceof Error ? e.message : 'Не уда
 const path = location.pathname.replace(/\/$/, '');
 const slug = path.startsWith('/c/') ? path.slice(3) : 'studio';
 const cutoff = 7200000;
+function Mark() {
+  return (
+    <svg
+      aria-hidden="true"
+      width="32"
+      height="32"
+      viewBox="0 0 36 36"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.9"
+    >
+      {Array.from({ length: 5 }, (_, i) => (
+        <ellipse key={i} cx="18" cy="12" rx="8" ry="10" transform={`rotate(${72 * i} 18 18)`} />
+      ))}
+    </svg>
+  );
+}
 function Logo() {
   return (
     <a className="brand" href="/" aria-label="Slotly">
-      <svg width="31" height="32" viewBox="0 0 32 32" fill="none" aria-hidden="true">
-        <path
-          d="M26 5H14C3 5 3 16 14 16H18C29 16 29 27 18 27H6"
-          stroke="currentColor"
-          strokeWidth="7"
-          strokeLinecap="round"
-        />
-        <path d="M24 4L27 1M5 31L8 28" stroke="#abefb8" strokeWidth="5" />
-      </svg>
-      slotly
+      <Mark />
+      Slotly
     </a>
   );
 }
-function Header({ user }: { user: User | null }) {
+function Header({ user, demo }: { user: User | null; demo: boolean }) {
   const [error, setError] = useState('');
+  const [open, setOpen] = useState(false);
+  const menu = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    function close(e: PointerEvent) {
+      if (e.target instanceof Element && !e.target.closest('.mast')) setOpen(false);
+    }
+    function escape(e: KeyboardEvent) {
+      if (e.key === 'Escape') {
+        setOpen(false);
+        menu.current?.focus();
+      }
+    }
+    document.addEventListener('pointerdown', close);
+    document.addEventListener('keydown', escape);
+    return () => {
+      document.removeEventListener('pointerdown', close);
+      document.removeEventListener('keydown', escape);
+    };
+  }, [open]);
   return (
     <header>
       <nav>
-        <Logo />
-        <div className="links">
-          <a className={path === '/visits' ? 'active' : ''} href="/visits">
-            Мои записи
-          </a>
-          <a className={path === '/admin' ? 'active' : ''} href="/admin">
-            Для бизнеса
-          </a>
-          {user && (
-            <button
-              className="account"
-              title={'Выйти · ' + user.phone}
-              aria-label="Выйти"
-              onClick={async () => {
-                try {
-                  await api('/auth/logout', { method: 'POST' });
-                  location.reload();
-                } catch (e) {
-                  setError(errorText(e));
-                }
-              }}
-            >
-              <span>{user.firstName}</span>
-              <LogOut size={17} />
-            </button>
-          )}
+        <div
+          className="mast"
+          onBlur={(e) => {
+            if (e.relatedTarget && !e.currentTarget.contains(e.relatedTarget)) setOpen(false);
+          }}
+        >
+          <Logo />
+          <button
+            ref={menu}
+            className="menu-toggle"
+            aria-label="Меню"
+            aria-controls="navigation"
+            aria-expanded={open}
+            onClick={() => setOpen(!open)}
+          >
+            <span />
+            <span />
+          </button>
+          <div id="navigation" className="links" inert={!open}>
+            <a href="/">{demo ? 'Демостудия' : 'Главная'}</a>
+            <a className={path === '/visits' ? 'active' : ''} href="/visits">
+              Мои записи
+            </a>
+            <a className={path === '/admin' ? 'active' : ''} href="/admin">
+              Для бизнеса
+            </a>
+            {user && (
+              <button
+                className="account"
+                title={'Выйти · ' + user.phone}
+                aria-label="Выйти"
+                onClick={async () => {
+                  try {
+                    await api('/auth/logout', { method: 'POST' });
+                    location.reload();
+                  } catch (e) {
+                    setError(errorText(e));
+                  }
+                }}
+              >
+                <span>{user.firstName}</span>
+                <LogOut size={17} />
+              </button>
+            )}
+          </div>
         </div>
+        <a className="nav-shortcut" href={path === '/visits' ? '/admin' : '/visits'}>
+          {path === '/visits' ? 'Для бизнеса' : 'Мои записи'}
+        </a>
       </nav>
       {error && (
         <p role="alert" className="error">
@@ -162,7 +216,7 @@ function SignIn({ setUser }: { setUser: Identity['setUser'] }) {
     }
   }
   return (
-    <form className="card stack login" onSubmit={submit}>
+    <form className="card stack login" aria-busy={busy} onSubmit={submit}>
       <h1>{path === '/admin' ? 'Кабинет бизнеса' : 'Мои записи'}</h1>
       <p className="muted">
         {path === '/admin'
@@ -248,7 +302,7 @@ function Visits() {
   function card(b: Booking) {
     const until = Date.parse(b.start) - now;
     return (
-      <article key={b.id} className="card visit">
+      <article key={b.id + (b.cancelledAt ? 'cancelled' : '')} className="card visit">
         <div>
           <p className="time">
             {stamp(b)} <small>{b.zone}</small>
@@ -263,14 +317,14 @@ function Visits() {
           )}
         </div>
         {!b.cancelledAt && until > 0 ? (
-          <div className="actions">
+          <div className="actions" key={cancel === b.id ? 'ask' : 'normal'}>
             {cancel === b.id ? (
               <>
                 <strong>Освободить место?</strong>
                 <button className="btn secondary" disabled={busy} onClick={() => setCancel('')}>
                   Оставить
                 </button>
-                <button className="btn danger" disabled={busy} onClick={() => remove(b.id)}>
+                <button className="btn danger" aria-busy={busy} disabled={busy} onClick={() => remove(b.id)}>
                   Да, отменить
                 </button>
               </>
@@ -305,7 +359,7 @@ function Visits() {
           {error}
         </p>
       )}
-      {!items && !error && <p>Ищем ваши записи…</p>}
+      {!items && !error && <p className="loading">Ищем ваши записи…</p>}
       {pending?.length === 0 && (
         <p className="card">
           Предстоящих записей нет. Чтобы выбрать время, откройте ссылку вашего специалиста.
@@ -319,67 +373,103 @@ function Visits() {
         </>
       )}
       {more && (
-        <button className="btn secondary" disabled={busy} onClick={() => loadPage(items?.at(-1)?.id)}>
+        <button
+          className="btn secondary"
+          aria-busy={busy}
+          disabled={busy}
+          onClick={() => loadPage(items?.at(-1)?.id)}
+        >
           Показать ещё
         </button>
       )}
     </section>
   );
 }
-function Studio({
-  calendar: c,
-  soon,
-  choose,
-}: {
-  calendar: PublicCalendar;
-  soon?: Slot;
-  choose: (s: Slot) => void;
-}) {
+function Gallery({ c }: { c: PublicCalendar }) {
+  const [slide, setSlide] = useState(0);
+  function follow(e: React.PointerEvent<HTMLElement>) {
+    if (e.pointerType !== 'mouse' || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const el = e.currentTarget;
+    const box = el.getBoundingClientRect();
+    el.style.setProperty('--photo-x', (0.5 - (e.clientX - box.left) / box.width) * 12 + 'px');
+    el.style.setProperty('--photo-y', (0.5 - (e.clientY - box.top) / box.height) * 12 + 'px');
+  }
   const capacity = c.slots[0]?.capacity;
+  const photos = [
+    {
+      src: '/pilates.webp',
+      alt: 'Участница занятия пилатесом на свежем воздухе',
+      text: 'Двигайтесь в своём ритме. Начните с плавной разминки и уделите внимание дыханию.',
+    },
+    {
+      src: '/stretch.webp',
+      alt: 'Боковая растяжка на коврике в парке',
+      text: 'Для занятия подойдёт удобная одежда, в которой легко двигаться. Возьмите с собой воду.',
+    },
+  ];
   return (
-    <aside className="studio">
-      <svg className="waves" viewBox="0 0 420 180" aria-hidden="true" preserveAspectRatio="none">
-        {Array.from({ length: 18 }, (_, i) => (
-          <path
-            key={i}
-            d={`M -20 ${115 + i * 7} C 120 ${205 + i * 2}, 190 ${-100 + i * 12}, 440 ${45 + i * 12}`}
-            stroke="currentColor"
-            fill="none"
-            strokeWidth="1.25"
+    <aside
+      onPointerMove={follow}
+      onPointerLeave={(e) => {
+        e.currentTarget.style.removeProperty('--photo-x');
+        e.currentTarget.style.removeProperty('--photo-y');
+      }}
+      className="gallery"
+      aria-label="О занятии"
+    >
+      <div className="photographs">
+        {photos.map((p, i) => (
+          <img
+            key={p.src}
+            alt={p.alt}
+            aria-hidden={slide !== i}
+            src={p.src}
+            fetchPriority={i ? 'low' : 'high'}
           />
         ))}
-      </svg>
-      <div className="studio-content">
-        <h1>{c.title}</h1>
-        <div className="facts">
+      </div>
+      <div className="caption" aria-live="polite">
+        <p key={slide}>{photos[slide].text}</p>
+      </div>
+      <div className="slides">
+        <button aria-label="Сменить фотографию" onClick={() => setSlide(1 - slide)}>
+          <Mark />
+        </button>
+        {photos.map((p, i) => (
+          <button key={p.src} aria-label={p.alt} aria-pressed={slide === i} onClick={() => setSlide(i)} />
+        ))}
+      </div>
+      <div className="facts">
+        <span>
+          <Clock3 />
+          60 минут
+        </span>
+        {capacity && (
           <span>
-            <Clock3 />
-            60 минут
+            <UsersRound />
+            {capacity === 1 ? 'Индивидуально' : 'До ' + capacity + ' человек'}
           </span>
-          {capacity && (
-            <span>
-              <UsersRound />
-              {capacity === 1 ? 'Индивидуально' : 'В группе до ' + capacity + ' чел.'}
-            </span>
-          )}
-          <span>
-            <Globe2 />
-            {c.zone}
-          </span>
-        </div>
-        {soon && (
-          <button className="soon" onClick={() => choose(soon)}>
-            <span>
-              Ближайшее время<strong>{stamp({ start: soon.start, zone: c.zone })}</strong>
-            </span>
-            <ArrowRight size={21} />
-          </button>
         )}
+        <span>
+          <Globe2 />
+          {c.zone === 'Europe/Moscow' ? 'Москва' : c.zone}
+        </span>
       </div>
     </aside>
   );
 }
-function Picker({ c, choose }: { c: PublicCalendar; choose: (s: Slot) => void }) {
+type PageDate = { offset: number; selected: number };
+function Picker({
+  c,
+  choose,
+  saved,
+  onSelect,
+}: {
+  c: PublicCalendar;
+  choose: (s: Slot) => void;
+  saved?: PageDate;
+  onSelect: (d: PageDate) => void;
+}) {
   const today = DateTime.now().setZone(c.zone).startOf('day').setLocale('ru');
   const date = (s: Slot) => asDate(s.start, c.zone);
   const groups = new Map<string, Slot[]>();
@@ -390,13 +480,18 @@ function Picker({ c, choose }: { c: PublicCalendar; choose: (s: Slot) => void })
   }
   const first = c.slots.find((s) => s.free);
   const startDay = first ? Math.max(0, Math.round(date(first).startOf('day').diff(today, 'days').days)) : 0;
-  const [selected, setSelected] = useState(startDay),
-    [offset, setOffset] = useState(Math.min(startDay, 23));
+  const [selected, setSelected] = useState(saved?.selected ?? startDay),
+    [offset, setOffset] = useState(saved?.offset ?? Math.min(startDay, 23));
+  useEffect(() => {
+    onSelect({ selected, offset });
+  }, [selected, offset, onSelect]);
   const day = today.plus({ days: selected });
   const days = Array.from({ length: 7 }, (_, i) => today.plus({ days: offset + i }));
   const slots = groups.get(day.toISODate()!) ?? [];
   const next = c.slots.find((s) => s.free && date(s) > day.endOf('day'));
+  const [direction, setDirection] = useState('forward');
   const goto = (i: number) => {
+    setDirection(i > offset ? 'forward' : 'backward');
     setOffset(i);
     const j = Array.from({ length: 7 }, (_, k) => i + k).find((k) =>
       groups.get(today.plus({ days: k }).toISODate()!)?.some((s) => s.free),
@@ -407,7 +502,7 @@ function Picker({ c, choose }: { c: PublicCalendar; choose: (s: Slot) => void })
     <>
       <h2>Выберите дату и время</h2>
       <div className="month">
-        <strong>
+        <strong key={offset}>
           {days[0].toFormat('LLLL')}
           {days[0].month !== days[6].month ? ' — ' + days[6].toFormat('LLLL') : ''} {days[6].year}
         </strong>
@@ -428,14 +523,17 @@ function Picker({ c, choose }: { c: PublicCalendar; choose: (s: Slot) => void })
           </button>
         </div>
       </div>
-      <div className="week">
+      <div className={'week ' + direction} key={'week-' + offset}>
         {days.map((d, i) => {
           const free = groups.get(d.toISODate()!)?.some((s) => s.free);
           return (
             <button
               key={i}
               disabled={!free}
-              onClick={() => setSelected(offset + i)}
+              onClick={() => {
+                setDirection(offset + i > selected ? 'forward' : 'backward');
+                setSelected(offset + i);
+              }}
               aria-pressed={offset + i === selected && !!free}
               aria-label={d.toFormat('d MMMM')}
             >
@@ -445,13 +543,18 @@ function Picker({ c, choose }: { c: PublicCalendar; choose: (s: Slot) => void })
           );
         })}
       </div>
-      <h3 className="day">
+      <h3 key={'day-' + selected} aria-live="polite" className="day">
         {day.toFormat('cccc, d MMMM')}
         {selected === 0 ? ' · сегодня' : ''}
       </h3>
-      <div className="times">
-        {slots.map((s) => (
-          <button key={s.start} disabled={!s.free} onClick={() => choose(s)}>
+      <div className={'times ' + direction} key={day.toISODate()}>
+        {slots.map((s, i) => (
+          <button
+            style={{ animationDelay: Math.min(i, 9) * 16 + 'ms' }}
+            key={s.start}
+            disabled={!s.free}
+            onClick={() => choose(s)}
+          >
             <b>{date(s).toFormat('HH:mm')}</b>
             {s.capacity > 1 && <small>{s.free ? 'Свободно ' + s.free : 'Мест нет'}</small>}
           </button>
@@ -472,7 +575,18 @@ function Picker({ c, choose }: { c: PublicCalendar; choose: (s: Slot) => void })
     </>
   );
 }
-function Public({ user, setUser }: { user: User | null; setUser: Identity['setUser'] }) {
+function Public({ user, setUser, studio }: Identity & { studio: boolean }) {
+  const [expanded, setExpanded] = useState(!studio || location.hash === '#schedule');
+  const panel = useRef<HTMLElement>(null);
+  const [dateIndex, setDateIndex] = useState<PageDate>();
+  function showSchedule() {
+    setExpanded(true);
+    if (studio && !location.hash) history.replaceState(null, '', '#schedule');
+  }
+  function showCover() {
+    setExpanded(false);
+    history.replaceState(null, '', location.pathname + location.search);
+  }
   const [calendar, setCalendar] = useState<PublicCalendar>(),
     [error, setError] = useState(''),
     [notice, setNotice] = useState('');
@@ -481,11 +595,9 @@ function Public({ user, setUser }: { user: User | null; setUser: Identity['setUs
     [busy, setBusy] = useState(false);
   const [conflict, setConflict] = useState<Booking>(),
     [key, setKey] = useState('');
-  const [revision, setRevision] = useState(0);
   async function load() {
     try {
       setCalendar(await api<PublicCalendar>('/calendars/' + slug));
-      setRevision((n) => n + 1);
     } catch (e) {
       setError(errorText(e));
     }
@@ -493,6 +605,17 @@ function Public({ user, setUser }: { user: User | null; setUser: Identity['setUs
   useEffect(() => {
     void load();
   }, []);
+  const step = ready ? 'success' : slot ? 'details' : expanded ? 'schedule' : 'cover';
+  useEffect(() => {
+    if (!calendar || (step === 'cover' && window.scrollY === 0)) return;
+    const target = panel.current;
+    target?.focus({ preventScroll: true });
+    if (target && target.getBoundingClientRect().top < 0)
+      window.scrollTo({
+        top: 0,
+        behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
+      });
+  }, [step, !!calendar]);
   function back() {
     setSlot(undefined);
     setError('');
@@ -506,7 +629,7 @@ function Public({ user, setUser }: { user: User | null; setUser: Identity['setUs
     setSlot(s);
     setConflict(undefined);
     setKey(crypto.randomUUID());
-    document.querySelector('.panel')?.scrollIntoView({ block: 'nearest' });
+    showSchedule();
   }
   async function confirm(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -544,69 +667,112 @@ function Public({ user, setUser }: { user: User | null; setUser: Identity['setUs
   }
   if (!calendar)
     return (
-      <p role="status" className={error ? 'error' : 'muted'}>
+      <p role="status" className={error ? 'error' : 'loading'}>
         {error || 'Открываем расписание…'}
       </p>
     );
   const soon = calendar.slots.find((s) => s.free);
   return (
-    <div className="public">
-      <Studio calendar={calendar} soon={!ready && !slot ? soon : undefined} choose={choose} />
-      <section className="panel">
-        {notice && (
-          <p className="warning" role="alert">
-            {notice}
-          </p>
-        )}
-        {error && (
-          <p className="error" role="alert">
-            {error}
-          </p>
-        )}
-        {ready ? (
-          <div className="stack done">
-            <span className="tick">
-              <Check size={33} />
-            </span>
-            <h2>{ready.cancelledAt ? 'Запись отменена' : 'Вы записаны'}</h2>
-            <p className="time">
-              {stamp(ready)} · {ready.zone}
-            </p>
-            <div className="actions">
-              {!ready.cancelledAt && <Download id={ready.id} />}
-              <a className="btn" href="/visits">
-                Мои записи
-              </a>
+    <div className={studio ? 'public ' + step : 'public business ' + step}>
+      {studio && <Gallery c={calendar} />}
+      <section className="panel" ref={panel} tabIndex={-1} aria-label={calendar.title}>
+        {!expanded ? (
+          <div className="intro">
+            <h1>{calendar.title}</h1>
+            <p>Мягкая растяжка, работа с дыханием и укрепление мышц. Выберите удобное время для занятия.</p>
+            <div className="booking-bar">
+              {soon ? (
+                <button className="soon" onClick={() => choose(soon)}>
+                  <span>Ближайшее время</span>
+                  <strong>{stamp({ start: soon.start, zone: calendar.zone })}</strong>
+                </button>
+              ) : (
+                <span>Пока нет мест</span>
+              )}
+              <button className="nav-shortcut" onClick={showSchedule}>
+                Расписание <ArrowUpRight size={17} />
+              </button>
             </div>
           </div>
-        ) : slot ? (
-          <form className="stack" onSubmit={confirm}>
-            <button type="button" className="text" disabled={busy} onClick={back}>
-              <ArrowLeft size={17} />
-              Выбрать другое время
-            </button>
-            <h2>
-              {stamp({ start: slot.start, zone: calendar.zone })} –{' '}
-              {asDate(slot.start, calendar.zone).plus({ hours: 1 }).toFormat('HH:mm')}
-            </h2>
-            <Credentials user={user} names />
-            {conflict && (
-              <div className="warning" role="alert">
-                <CircleAlert size={18} />В это время у вас есть запись в «{conflict.title}» ({stamp(conflict)}
-                , {conflict.zone}). Обе записи сохранятся.
+        ) : (
+          <div key={step} className="booking-sheet">
+            {!studio && (
+              <div className="business-info">
+                <h1>{calendar.title}</h1>
+                <p>60 минут · {calendar.zone}</p>
+                {soon && !slot && (
+                  <button className="text" onClick={() => choose(soon)}>
+                    Ближайшее время · {stamp({ start: soon.start, zone: calendar.zone })}
+                  </button>
+                )}
               </div>
             )}
-            <small>
-              {Date.parse(slot.start) - Date.now() < cutoff
-                ? 'До начала меньше двух часов. Отменить эту запись уже нельзя.'
-                : 'Отменить запись можно не менее чем за два часа до начала.'}
-            </small>
-            <button className="btn" disabled={busy}>
-              {busy ? 'Проверяем место…' : conflict ? 'Всё равно записаться' : 'Подтвердить запись'}
-            </button>
-          </form>
-        ) : (
-          <Picker key={revision} c={calendar} choose={choose} />
+            {studio && !ready && (
+              <p className="sheet-context">
+                {calendar.title} · 60 минут · {calendar.zone === 'Europe/Moscow' ? 'МСК' : calendar.zone}
+              </p>
+            )}
+            {studio && !slot && (
+              <button className="text return" onClick={showCover}>
+                <ArrowLeft size={17} />К студии
+              </button>
+            )}
+            {notice && (
+              <p className="warning" role="alert">
+                {notice}
+              </p>
+            )}
+            {error && (
+              <p className="error" role="alert">
+                {error}
+              </p>
+            )}
+            {ready ? (
+              <div className="stack done">
+                <span className="tick">
+                  <Check size={33} />
+                </span>
+                <h2>{ready.cancelledAt ? 'Запись отменена' : 'Вы записаны'}</h2>
+                <p className="time">
+                  {stamp(ready)} · {ready.zone}
+                </p>
+                <div className="actions">
+                  {!ready.cancelledAt && <Download id={ready.id} />}
+                  <a className="btn" href="/visits">
+                    Мои записи
+                  </a>
+                </div>
+              </div>
+            ) : slot ? (
+              <form className="stack" aria-busy={busy} onSubmit={confirm}>
+                <button type="button" className="text" disabled={busy} onClick={back}>
+                  <ArrowLeft size={17} />
+                  Выбрать другое время
+                </button>
+                <h2>
+                  {stamp({ start: slot.start, zone: calendar.zone })} –{' '}
+                  {asDate(slot.start, calendar.zone).plus({ hours: 1 }).toFormat('HH:mm')}
+                </h2>
+                <Credentials user={user} names />
+                {conflict && (
+                  <div className="warning" role="alert">
+                    <CircleAlert size={18} />В это время у вас есть запись в «{conflict.title}» (
+                    {stamp(conflict)}, {conflict.zone}). Обе записи сохранятся.
+                  </div>
+                )}
+                <small>
+                  {Date.parse(slot.start) - Date.now() < cutoff
+                    ? 'До начала меньше двух часов. Отменить эту запись уже нельзя.'
+                    : 'Отменить запись можно не менее чем за два часа до начала.'}
+                </small>
+                <button className="btn" disabled={busy}>
+                  {busy ? 'Проверяем место…' : conflict ? 'Всё равно записаться' : 'Подтвердить запись'}
+                </button>
+              </form>
+            ) : (
+              <Picker c={calendar} choose={choose} saved={dateIndex} onSelect={setDateIndex} />
+            )}
+          </div>
         )}
       </section>
     </div>
@@ -620,13 +786,21 @@ function App() {
       .then(setState)
       .catch((e) => setError(errorText(e)));
   }, []);
-  if (!state) return <main>{error || 'Загрузка…'}</main>;
+  if (!state)
+    return (
+      <main>
+        <p role="status" className={error ? 'error' : 'loading'}>
+          {error || 'Загрузка…'}
+        </p>
+      </main>
+    );
   const { user, demo } = state;
   const setUser = (u: User) => setState({ ...state, user: u });
   const account = path === '/visits' || path === '/admin';
+  const studio = !account && demo && slug === 'studio';
   return (
-    <>
-      <Header user={user} />
+    <div className={studio ? 'experience' : 'workspace'}>
+      <Header user={user} demo={demo} />
       <main>
         {account ? (
           !user ? (
@@ -647,20 +821,27 @@ function App() {
             </a>
           </div>
         ) : (
-          <>
-            {demo && slug === 'studio' && (
-              <div className="demo">
-                <span>Демо</span>Пример календаря для клиентов
-                <a href="/admin">
-                  Создать свой <ArrowRight size={15} />
-                </a>
-              </div>
-            )}
-            <Public user={user} setUser={setUser} />
-          </>
+          <Public user={user} setUser={setUser} studio={studio} />
         )}
       </main>
-    </>
+    </div>
   );
 }
+// Short feedback also works for keyboard activation, repeated invalid submits and downloads.
+function feedback(event: Event) {
+  if (!(event.target instanceof Element) || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  if (event.type === 'invalid') {
+    event.target.animate([{ translate: '-4px' }, { translate: '3px' }, { translate: '0' }], {
+      duration: 240,
+    });
+    return;
+  }
+  const target = event.target.closest('button,a,summary');
+  target?.animate([{ scale: '.965' }, { scale: '1' }], { duration: 190, easing: 'ease-out' });
+  target
+    ?.querySelector('svg.lucide-calendar-plus')
+    ?.animate([{ translate: '0' }, { translate: '0 4px' }, { translate: '0' }], { duration: 360 });
+}
+document.addEventListener('invalid', feedback, true);
+document.addEventListener('click', feedback, true);
 createRoot(document.getElementById('root')!).render(<App />);
