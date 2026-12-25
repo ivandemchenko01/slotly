@@ -1,0 +1,554 @@
+.admin-page {
+  --admin-ink: #172033;
+  --admin-teal: #006b59;
+  --admin-mint: #e0f6ec;
+  --admin-border: #e1e6ea;
+  color: var(--admin-ink);
+  padding-bottom: 48px;
+}
+
+.admin-page h1,
+.admin-page h2,
+.admin-page p {
+  margin: 0;
+}
+
+.admin-page h1 {
+  font-size: clamp(28px, 4vw, 44px);
+  font-weight: 720;
+  letter-spacing: -0.045em;
+  line-height: 1.12;
+  overflow-wrap: anywhere;
+}
+
+.admin-page h2 {
+  font-size: 19px;
+  line-height: 1.3;
+  font-weight: 680;
+  letter-spacing: -0.025em;
+  overflow-wrap: anywhere;
+}
+
+.admin-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: end;
+  gap: 18px;
+  margin-bottom: 28px;
+}
+
+.admin-heading .eyebrow {
+  margin-bottom: 8px;
+}
+.admin-heading .muted {
+  margin-top: 10px;
+}
+.admin-heading .btn {
+  flex: none;
+}
+
+.admin-settings-layout,
+.admin-dashboard-layout {
+  display: grid;
+  gap: 20px;
+  grid-template-columns: minmax(0, 1.8fr) minmax(0, 1fr);
+  align-items: start;
+}
+
+.admin-dashboard-layout {
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+}
+
+.admin-settings-form {
+  display: grid;
+  gap: 16px;
+}
+
+.admin-page .card {
+  border: 1px solid var(--admin-border);
+  border-radius: 18px;
+  background: #fff;
+  box-shadow: none;
+}
+
+.admin-page .admin-section,
+.admin-page .admin-share {
+  padding: clamp(17px, 2.5vw, 25px);
+}
+
+.admin-section-title {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.admin-field-pair,
+.admin-format-options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.admin-page .field {
+  font-weight: 600;
+}
+.admin-page .admin-optional {
+  font-size: 12px;
+  font-weight: 400;
+}
+.admin-page .admin-note {
+  margin-top: 10px;
+  font-size: 13px;
+}
+
+.admin-page input:not(.admin-share-input),
+.admin-page select {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  padding: 10px 11px;
+  border: 1px solid var(--admin-border);
+  border-radius: 9px;
+  color: var(--admin-ink);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 450;
+  background: #fff;
+}
+
+.admin-page input[readonly]:not(.admin-share-input) {
+  background: #f7f8fa;
+}
+
+.admin-page :is(button, input, select, summary, a):focus-visible {
+  outline: 2px solid var(--admin-teal);
+  outline-offset: 3px;
+}
+
+.admin-tag {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: 5px;
+  width: fit-content;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.4;
+  border-radius: 999px;
+  padding: 4px 9px;
+  background: #f1f3f5;
+  color: #515e70;
+  white-space: nowrap;
+}
+
+.admin-weekdays {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 6px;
+  margin-top: 16px;
+}
+
+.admin-weekdays button,
+.admin-format-options button {
+  border: 1px solid var(--admin-border);
+  border-radius: 10px;
+  color: var(--admin-ink);
+  background: #fff;
+  cursor: pointer;
+}
+
+.admin-weekdays button {
+  padding: 9px 3px;
+  font-weight: 600;
+}
+
+.admin-weekdays button[aria-pressed='true'],
+.admin-format-options button[aria-pressed='true'] {
+  border-color: #89c8b8;
+  background: var(--admin-mint);
+  color: #005a4a;
+}
+
+.admin-copy-hours {
+  margin-top: 10px;
+}
+.admin-copy-hours p {
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+.admin-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.admin-hour-list {
+  margin-top: 10px;
+}
+
+.admin-hour-day {
+  display: grid;
+  grid-template-columns: minmax(108px, 0.6fr) minmax(0, 1.4fr);
+  gap: 12px;
+  padding: 12px 0;
+  align-items: start;
+}
+
+.admin-hour-day + .admin-hour-day {
+  border-top: 1px solid #edf0f2;
+}
+.admin-hour-day > strong {
+  padding-top: 10px;
+  font-size: 13px;
+}
+.admin-hour-day:last-child {
+  padding-bottom: 0;
+}
+
+.admin-hour-windows {
+  display: grid;
+  gap: 6px;
+}
+
+.admin-hour-window {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) auto;
+  gap: 6px;
+  align-items: start;
+}
+
+.admin-hour-window > span {
+  align-self: center;
+}
+.admin-time-input small {
+  color: #515e70;
+  font-size: 11px;
+}
+.admin-page .admin-time-input input {
+  padding-inline: 7px;
+}
+
+.admin-icon-button,
+.admin-text-button {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: 5px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--admin-teal);
+  cursor: pointer;
+}
+
+.admin-icon-button {
+  padding: 9px;
+  color: #4d5b6d;
+}
+.admin-icon-button:hover:not(:disabled) {
+  background: #edf4f3;
+  color: var(--admin-teal);
+}
+.admin-icon-button:disabled {
+  cursor: default;
+  opacity: 0.4;
+}
+.admin-text-button {
+  justify-self: start;
+  padding: 3px 2px;
+  font-size: 12px;
+  font-weight: 650;
+}
+.admin-text-button:hover {
+  text-decoration: underline;
+}
+
+.admin-format-options button {
+  display: grid;
+  gap: 4px;
+  padding: 11px;
+  text-align: left;
+}
+.admin-format-options span {
+  font-size: 12px;
+  line-height: 1.4;
+  color: #515e70;
+}
+.admin-capacity {
+  max-width: 220px;
+  margin-top: 12px;
+}
+
+.admin-exceptions summary,
+.admin-other-bookings summary {
+  font-weight: 650;
+  cursor: pointer;
+}
+.admin-exceptions summary .admin-tag,
+.admin-other-bookings summary .admin-tag {
+  margin-left: 6px;
+}
+
+.admin-exception-input,
+.admin-exception-list {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.admin-page .admin-exception-input input {
+  width: min(100%, 175px);
+}
+.admin-exception-list .admin-icon-button {
+  padding: 2px;
+}
+.admin-save {
+  justify-self: start;
+}
+
+.admin-preview {
+  position: sticky;
+  top: 20px;
+}
+
+.admin-feature-icon {
+  display: inline-grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  flex: none;
+  border-radius: 12px;
+  background: var(--admin-mint);
+  color: var(--admin-teal);
+}
+
+.admin-preview .eyebrow {
+  margin: 16px 0 6px;
+}
+.admin-preview .muted {
+  margin-top: 7px;
+  font-size: 13px;
+}
+
+.admin-preview-slots {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 13px;
+}
+
+.admin-preview-slots span {
+  padding: 4px 9px;
+  border: 1px solid #d5e9e3;
+  border-radius: 7px;
+  background: #f5fcfa;
+  color: var(--admin-teal);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.admin-preview .admin-preview-footnote {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding-top: 14px;
+  margin-top: 17px;
+  border-top: 1px solid var(--admin-border);
+}
+
+.admin-share {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 20px;
+}
+
+.admin-share-info {
+  flex: 1;
+  min-width: min(100%, 180px);
+}
+
+.admin-page .admin-share-input {
+  display: block;
+  width: 100%;
+  border: 0;
+  padding: 3px 0 0;
+  background: none;
+  color: var(--admin-teal);
+  font-size: 13px;
+  text-overflow: ellipsis;
+}
+
+.admin-share-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.admin-agenda-heading .muted {
+  margin-top: 5px;
+  font-size: 13px;
+}
+
+.admin-day-nav {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px;
+  margin-top: 14px;
+  border-radius: 12px;
+  background: #f7f8fa;
+}
+
+.admin-day-nav select {
+  border-color: transparent;
+  font-weight: 650;
+}
+
+.admin-slot-list,
+.admin-client-list {
+  list-style: none;
+  padding: 0;
+  margin: 12px 0 0;
+}
+
+.admin-slot-list li,
+.admin-client {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 0;
+  border-bottom: 1px solid #edf0f2;
+  font-size: 13px;
+}
+
+.admin-slot-list li:last-child,
+.admin-client:last-child {
+  border-bottom: 0;
+  padding-bottom: 0;
+}
+.admin-page .admin-empty {
+  margin-top: 15px;
+  font-size: 14px;
+}
+.admin-slot-free,
+.admin-delivery-sent {
+  background: var(--admin-mint);
+  color: #005b4b;
+}
+.admin-delivery-failed {
+  color: #842b2b;
+  background: #ffebeb;
+}
+.admin-delivery-pending,
+.admin-delivery-sending {
+  color: #6d4d12;
+  background: #fff4d9;
+}
+.admin-tag-cancelled {
+  color: #515e70;
+}
+
+.admin-client {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: start;
+  gap: 12px;
+}
+
+.admin-client strong {
+  display: block;
+  overflow-wrap: anywhere;
+}
+.admin-client a {
+  display: inline-block;
+  color: var(--admin-teal);
+  padding-top: 5px;
+}
+.admin-booking-time {
+  white-space: nowrap;
+  color: #515e70;
+}
+.admin-client-status {
+  display: grid;
+  gap: 3px;
+  justify-items: end;
+}
+
+.admin-other-bookings {
+  margin-top: 17px;
+  padding-top: 13px;
+  border-top: 1px solid var(--admin-border);
+  font-size: 14px;
+}
+
+.admin-global-error {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+
+.admin-spinning {
+  animation: admin-spin 1s linear infinite;
+}
+@keyframes admin-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .admin-spinning {
+    animation: none;
+  }
+}
+
+@media (max-width: 760px) {
+  .admin-settings-layout,
+  .admin-dashboard-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .admin-preview {
+    position: static;
+  }
+}
+
+@media (max-width: 470px) {
+  .admin-heading {
+    flex-direction: column;
+    align-items: start;
+    margin-bottom: 18px;
+  }
+  .admin-field-pair {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .admin-hour-day {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 6px;
+  }
+  .admin-hour-day > strong {
+    padding-top: 0;
+  }
+  .admin-share-actions {
+    width: 100%;
+  }
+  .admin-client {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .admin-client-status {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    grid-column: 1 / -1;
+  }
+}

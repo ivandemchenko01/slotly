@@ -1,0 +1,15 @@
+node_modules/
+dist/
+.env*
+!.env.example
+logs/
+*.log
+playwright-report/
+test-results/
+.terraform/
+*.tfstate*
+*.tfvars
+*.tfplan
+crash.log
+*.pem
+.DS_Store
