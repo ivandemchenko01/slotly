@@ -1,0 +1,17 @@
+region             = "eu-central-1"
+name               = "slotly-demo"
+availability_zones = ["eu-central-1a", "eu-central-1b"]
+
+domain            = "slotly.example.org"
+certificate_arn   = "arn:aws:acm:eu-central-1:123456789012:certificate/12345678-1234-1234-1234-123456789abc"
+office_ipv4_cidrs = ["203.0.113.10/32"]
+
+image          = "123456789012.dkr.ecr.eu-central-1.amazonaws.com/slotly@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+app_secret_arn = "arn:aws:secretsmanager:eu-central-1:123456789012:secret:slotly/demo/database-Abc123"
+
+enable_db_bootstrap = true
+enable_service      = false
+
+# route53_zone_id        = "Z0123EXAMPLE"
+# alarm_topic_arn       = "arn:aws:sns:eu-central-1:123456789012:slotly-alerts"
+# app_secret_kms_key_arn = "arn:aws:kms:eu-central-1:123456789012:key/12345678-1234-1234-1234-123456789abc"
