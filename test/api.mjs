@@ -205,6 +205,7 @@ test(
       results.map((result) => result.status).sort(),
       [201, 201, 201, 409, 409, 409, 409, 409, 409, 409, 409, 409],
     );
+    console.info('12 одновременных запросов · 3 места · 3 подтверждения · 9 отказов (409)');
 
     const winnerIndex = results.findIndex((result) => result.status === 201);
     const loserIndex = results.findIndex((result) => result.status === 409);

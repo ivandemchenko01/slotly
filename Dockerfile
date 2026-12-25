@@ -1,9 +1,12 @@
-FROM node:22-bookworm-slim AS build
+FROM node:22-bookworm-slim AS check
 WORKDIR /app
 COPY package*.json ./
 RUN npm ci
 COPY . .
-RUN npm run build && npm prune --omit=dev
+RUN npm run build
+
+FROM check AS build
+RUN npm prune --omit=dev
 ADD https://truststore.pki.rds.amazonaws.com/global/global-bundle.pem /app/global-bundle.pem
 RUN chmod 644 /app/global-bundle.pem
 
